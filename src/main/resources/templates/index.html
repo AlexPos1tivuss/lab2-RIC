@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Решение квадратного уравнения</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input[type="number"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        .equation-display {
+            text-align: center;
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-family: 'Times New Roman', serif;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .coefficient {
+            display: inline-block;
+            width: 100px;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Решение квадратного уравнения</h1>
+        <p style="text-align: center; color: #666;">ax² + bx + c = 0</p>
+        
+        <form th:action="@{/solve}" th:object="${equation}" method="post">
+            <div class="form-group">
+                <label for="a">Коэффициент a:</label>
+                <input type="number" step="any" th:field="*{a}" id="a" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="b">Коэффициент b:</label>
+                <input type="number" step="any" th:field="*{b}" id="b" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="c">Коэффициент c:</label>
+                <input type="number" step="any" th:field="*{c}" id="c" required>
+            </div>
+            
+            <div class="equation-display" th:if="${equation.a != null}">
+                <span th:text="${equation.a}">a</span>x² + 
+                <span th:text="${equation.b}">b</span>x + 
+                <span th:text="${equation.c}">c</span> = 0
+            </div>
+            
+            <button type="submit">Решить уравнение</button>
+        </form>
+        
+        <div th:if="${solution}" class="result" th:classappend="${solution.hasRealSolutions} ? 'success' : 'info'">
+            <h3>Результат:</h3>
+            <p th:text="${solution.message}"></p>
+            
+            <div th:if="${solution.hasRealSolutions}">
+                <div th:if="${solution.x1 != null and solution.x2 != null and solution.x1 != solution.x2}">
+                    <p><strong>x₁ = </strong><span th:text="${#numbers.formatDecimal(solution.x1, 0, 6)}"></span></p>
+                    <p><strong>x₂ = </strong><span th:text="${#numbers.formatDecimal(solution.x2, 0, 6)}"></span></p>
+                </div>
+                <div th:if="${solution.x1 != null and (solution.x2 == null or solution.x1 == solution.x2)}">
+                    <p><strong>x = </strong><span th:text="${#numbers.formatDecimal(solution.x1, 0, 6)}"></span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 5px;">
+            <h4>API endpoint:</h4>
+            <p><code>POST /api/solve</code> - для программного доступа</p>
+            <p>Пример JSON: <code>{"a": 1, "b": -5, "c": 6}</code></p>
+        </div>
+    </div>
+</body>
+</html>
